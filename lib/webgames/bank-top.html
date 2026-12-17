@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بنك MUSASHI · المون والصدارة</title>
+<style>
+/* Musashi v2 — ساموراي داكن ذهبي قرمزي (نفس هوية clanwars.html) */
+:root{--bg:#07080d;--panel:rgba(22,24,36,.78);--line:rgba(212,175,55,.22);--line2:rgba(255,255,255,.08);
+--txt:#f5f1e6;--mut:#b3ab98;--gold:#d4af37;--gold2:#f0d27a;--gold-deep:#8a6d1f;--crimson:#c8102e;--crimson2:#ff3355;
+--green:#3ddc97;--r:20px;--font:"Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{color:var(--txt);font-family:var(--font);min-height:100vh;padding:14px 14px 60px;max-width:880px;margin:0 auto;
+background:radial-gradient(900px 480px at 85% -120px,rgba(200,16,46,.16),transparent 60%),
+radial-gradient(1000px 560px at 10% -160px,rgba(212,175,55,.13),transparent 62%),linear-gradient(180deg,#0a0b12,var(--bg) 340px)}
+/* الصورة الذهبية العلوية — محفوظة حرفياً من bank.html: نفس الملف ونفس التموضع */
+.hero{position:relative;min-height:clamp(250px,42vw,340px);border-radius:22px;overflow:hidden;
+border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55);background-color:#120a24}
+.hero-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 44%}
+.hero .overlay{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+padding:14px 12px 18px;text-align:center;background:linear-gradient(180deg,rgba(7,4,15,.12),rgba(7,4,15,.28) 38%,rgba(7,4,15,.94))}
+.hero h1{font-size:clamp(26px,6vw,38px);letter-spacing:2px;font-weight:900;
+background:linear-gradient(90deg,var(--gold2),#fff 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .en{font-size:11px;letter-spacing:4px;color:rgba(248,250,252,.75);text-transform:uppercase;margin-top:3px}
+.hero .ar{font-size:14px;color:var(--gold2);font-weight:700;margin-top:7px}
+.demo-banner{display:none;margin-top:12px;padding:9px 14px;border-radius:12px;text-align:center;font-size:13px;font-weight:700;
+background:rgba(200,16,46,.16);border:1px solid rgba(255,51,85,.5);color:#ffb3c0}
+.tabs{display:flex;gap:8px;margin:16px 0}
+.tabs button{flex:1;padding:13px;border-radius:14px;border:1px solid var(--line2);background:var(--panel);color:var(--mut);
+font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:.18s}
+.tabs button.on{color:#1a1206;background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold-deep));border-color:transparent;
+box-shadow:0 10px 26px rgba(212,175,55,.3)}
+.panel{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);padding:18px;backdrop-filter:blur(14px)}
+.networth{text-align:center;padding:8px 0 16px;border-bottom:1px solid var(--line2)}
+.networth .lbl{color:var(--mut);font-size:13px;letter-spacing:1px}
+.networth .val{font-size:clamp(34px,8vw,48px);font-weight:900;color:var(--gold2);line-height:1.15}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stat{background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:16px;padding:14px}
+.stat .ic{font-size:20px}.stat .t{color:var(--mut);font-size:12.5px;margin-top:4px}
+.stat .v{font-size:20px;font-weight:900;margin-top:2px}.stat .s{color:var(--mut);font-size:12px;margin-top:2px}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin-top:16px}
+.actions button{padding:13px 8px;border-radius:14px;border:1px solid var(--line);background:rgba(212,175,55,.08);
+color:var(--txt);font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.actions button:active{transform:scale(.98)}
+.limits{margin-top:16px;color:var(--mut);font-size:13px;line-height:1.9}
+.limits b{color:var(--txt)}
+h2.sec{font-size:17px;margin:20px 0 10px;color:var(--gold2)}
+.log{list-style:none}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:14px}
+.log .amt{font-weight:900}.pos{color:var(--green)}.neg{color:var(--crimson2)}
+.empty{text-align:center;color:var(--mut);padding:28px 10px;line-height:1.9}
+/* الصدارة */
+.kind{display:flex;gap:8px;margin-bottom:14px}
+.kind button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04);
+color:var(--mut);font-family:inherit;font-weight:800;cursor:pointer}
+.kind button.on{color:var(--gold2);border-color:var(--line);background:rgba(212,175,55,.12)}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin:6px 0 16px}
+.pod{text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:18px;padding:16px 8px}
+.pod.first{padding:24px 8px;border-color:rgba(212,175,55,.6);background:linear-gradient(180deg,rgba(212,175,55,.18),rgba(212,175,55,.04));
+box-shadow:0 16px 40px rgba(212,175,55,.22)}
+.medal{width:52px;height:52px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:900;color:#1a1206}
+.m1{background:radial-gradient(circle at 35% 30%,#ffe9a8,#d4af37 60%,#8a6d1f);width:64px;height:64px;font-size:30px}
+.m2{background:radial-gradient(circle at 35% 30%,#fff,#c9ced6 60%,#7d8590)}
+.m3{background:radial-gradient(circle at 35% 30%,#f2c49b,#cd7f32 60%,#7a4a1e)}
+.pod .nm{font-weight:900;font-size:15px;word-break:break-word}.pod .vl{color:var(--gold2);font-weight:900;margin-top:3px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line2);border-radius:16px;margin-bottom:8px;background:rgba(255,255,255,.03)}
+.row.me{border-color:rgba(212,175,55,.65);background:rgba(212,175,55,.1)}
+.rank{width:34px;text-align:center;font-weight:900;color:var(--mut)}
+.row .nm{flex:1;font-weight:800}.row .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-deep),var(--gold2));border-radius:99px}
+.row .vl{font-weight:900;color:var(--gold2);white-space:nowrap}
+.mypos{text-align:center;margin-top:12px;color:var(--mut);font-size:14px}.mypos b{color:var(--gold2)}
+/* أفاتار الصدارة: صورة دائرية أو حرف أول الاسم عند غيابها/فشلها */
+.avatar-wrap{position:relative;flex:0 0 auto;width:42px;height:42px;border-radius:50%}
+.avatar-wrap .avatar-fallback{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;
+font-weight:900;color:var(--gold2);background:radial-gradient(circle at 35% 30%,rgba(212,175,55,.35),rgba(212,175,55,.12));
+border:2px solid rgba(212,175,55,.5);font-size:17px}
+.avatar-wrap img.avatar{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;
+border:2px solid rgba(212,175,55,.65);background:rgba(255,255,255,.06)}
+.pod .avatar-wrap{width:56px;height:56px;margin:0 auto 8px}
+.pod .avatar-wrap .avatar-fallback{font-size:22px}
+.pod.first .avatar-wrap{width:72px;height:72px}
+.pod.first .avatar-wrap .avatar-fallback{font-size:28px}
+.pod .avatar-wrap .pod-medal{position:absolute;bottom:-4px;inset-inline-end:-4px;width:26px;height:26px;border-radius:50%;
+display:grid;place-items:center;font-size:14px;border:2px solid rgba(0,0,0,.35);z-index:1}
+.toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%) translateY(80px);background:#171423;color:var(--txt);
+border:1px solid var(--line);padding:12px 20px;border-radius:14px;font-weight:700;transition:.3s;z-index:9;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(50%) translateY(0)}
+.discover{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 2px;scrollbar-width:none}
+.discover::-webkit-scrollbar{display:none}
+.discover a{flex:0 0 auto;text-decoration:none;color:var(--txt);background:var(--panel);border:1px solid var(--line);
+border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800}
+.discover a:active{transform:scale(.97)}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:10px}
+.feat{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.04)}
+.feat .ic{font-size:22px}.feat .t{font-weight:900;margin:4px 0 2px}
+.feat .c{color:var(--gold);font-size:12.5px;font-weight:700;line-height:1.9}
+.feat .d{color:var(--mut);font-size:12px;line-height:1.7}
+.classic-cta{display:block;text-align:center;margin-top:14px;padding:14px;border-radius:14px;text-decoration:none;
+background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:900;font-size:15px}
+.retry{margin-top:12px;padding:12px 22px;border-radius:12px;border:1px solid var(--line);cursor:pointer;
+background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1206;font-family:inherit;font-weight:900;font-size:14px}
+.secbox{margin-top:18px;border-top:1px solid var(--line2);padding-top:6px}
+.rowline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line2);font-size:14px}
+.rowline .sub{color:var(--mut);font-size:12px;line-height:1.7}
+.mini{padding:9px 14px;border-radius:11px;border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:13px;
+background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;flex:0 0 auto}
+.mini:disabled{background:rgba(255,255,255,.12);color:var(--mut);cursor:default}
+.mini.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a1206}
+.field{width:100%;text-align:center;padding:12px;border-radius:13px;border:1px solid var(--line);
+background:rgba(255,255,255,.05);color:var(--txt);font-family:inherit;font-size:15px;margin:5px 0}
+.formgrid{display:grid;gap:4px;margin-top:8px}
+@media(max-width:560px){.podium{gap:7px}.pod .nm{font-size:13px}}
+</style>
+</head>
+<body>
+  <div class="hero">
+    <img class="hero-art" src="/assets/musashi/sunset-samurai.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+    <div class="overlay">
+      <h1>🏦 بنك MUSASHI</h1>
+      <div class="en">Musashi Bank · Mon</div>
+      <div class="ar">المون 🪙 عملة الإمبراطورية — احفظ، استثمر، واصعد الصدارة 👑</div>
+    </div>
+  </div>
+  <div class="demo-banner" id="demoBanner">⚠️ معاينة محلية — بيانات اختبار توضيحية فقط، ليست أرصدة حقيقية</div>
+
+  <nav class="tabs">
+    <button id="tabBank" class="on" onclick="show('bank')">🏦 حسابي</button>
+    <button id="tabTop" onclick="show('top')">👑 الصدارة</button>
+  </nav>
+  <nav class="discover" aria-label="أقسام البوت">
+    <a data-go="/hub">🎮 مركز الألعاب</a>
+    <a data-go="/games/gacha">🎴 الغاتشا</a>
+    <a data-go="/weapons">🗡️ الأسلحة</a>
+    <a data-go="/clanwars">⚔️ العشائر</a>
+    <a data-go="/panel">🎛️ لوحة التحكم</a>
+  </nav>
+
+  <section id="viewBank" class="panel"><div class="empty" id="bankEmpty">⏳ جارٍ تحميل حسابك…</div><div id="bankBody" hidden></div></section>
+
+  <section id="viewTop" class="panel" hidden>
+    <div class="kind">
+      <button id="kindRich" class="on" onclick="setKind('rich')">👑 الأغنياء</button>
+      <button id="kindPower" onclick="setKind('power')">⚔️ الأقوى</button>
+    </div>
+    <div id="topBody"><div class="empty">⏳ جارٍ تحميل الصدارة…</div></div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const qs = new URLSearchParams(location.search);
+const DEMO = qs.get("demo") === "1";
+const token = qs.get("t") || "";
+const fmt = n => Math.round(Number(n)||0).toLocaleString("en");
+const esc = s => String(s??"").replace(/[<>&"]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+let kind = qs.get("kind") === "power" ? "power" : "rich";
+
+/* بيانات اختبار محلية للمعاينة فقط (?demo=1) — لا تُشحن كبيانات حقيقية أبداً */
+const DEMO_BANK = { number:"MUS-7K4P-9QX2", bankId:"MUS-7K4P-9QX2", name:"محارب الاختبار", level:9, xp:4200, registered:true, age:22,
+  wallet:4200, balance:18500, savings:25000, savingsDailyInterest:52,
+  profile:{level:9,xp:4200,rankName:"🔱 فارس الكاتانا",clanName:"عشيرة الاختبار",wins:12,achievementsCount:5,wallet:4200,bank:18500,netWorth:53700,bankId:"MUS-7K4P-9QX2"},
+  job:{id:"guard",icon:"🛡️",name:"حارس البوابة",salary:160,salaryReadyAt:0},
+  jobs:[{id:"courier",icon:"🛴",name:"عامل توصيل",salary:60,minLevel:0,desc:"توصيل الطرود"},{id:"guard",icon:"🛡️",name:"حارس البوابة",salary:160,minLevel:1,desc:"حراسة الأسوار"},{id:"merchant",icon:"🐋",name:"تاجر الحرير",salary:350,minLevel:3,desc:"قوافل الحرير"}],
+  rewards:{streak:5,milestone:7,daily:{ready:true,remainingMs:0,cookies:150,xp:100,icon:"🌅"},weekly:{ready:false,remainingMs:86400000,cookies:650,xp:400,icon:"📅"},monthly:{ready:true,remainingMs:0,cookies:2200,xp:1500,icon:"🌙"}},
+  shop:[{id:"theft_shield",name:"درع الحماية",desc:"يحمي من السرقة",minLevel:0,price:800,sellPrice:480,owned:1},{id:"xp_boost",name:"جرعة خبرة",desc:"×2 XP لساعة",minLevel:0,price:500,sellPrice:300,owned:0}],
+  bag:{items:[{name:"درع الحماية",quantity:1}],premium:false,shieldCharges:3,xpBoostUntil:0},
+  giftCatalog:[{id:"tea",icon:"🍵",name:"كوب شاي الدوجو",price:80},{id:"katana",icon:"🗡️",name:"كاتانا تذكارية",price:1500}],
+  giftInbox:[{gift:{icon:"🌸",name:"زهرة ساكورا"},note:"أحسنت",fromName:"صديق الاختبار",fromBankId:"MUS-AB2C-D3EF"}],
+  giftCollection:[{gift:{icon:"🌸",name:"زهرة ساكورا"},count:2}],
+  goals:[{id:"g1",name:"سيف جديد",target:10000,saved:4000}],
+  certificates:[{id:"c1",amount:5000,termDays:7,profit:400,matured:false,maturesAt:Date.now()+3*864e5}],
+  certTerms:[{days:3,rate:.05},{days:7,rate:.08},{days:14,rate:.12}],certMin:500,certMax:50000,
+  insurance:{active:true,until:Date.now()+5*864e5,claims:1,fee:1500},
+  remittances:[{id:"t1",amount:500,repeat:"weekly",execAt:Date.now()+864e5,toBankId:"MUS-AB2C-D3EF"}],
+  statement:{days:30,totals:{income:9000,expense:2500,net:6500,count:12},entries:[{at:Date.now()-36e5,type:"interest",amount:52,note:"فائدة وديعة"}]},
+  vault:{amount:6000,matured:false,lockedUntil:Date.now()+9*864e5}, loan:null, credit:{score:40}, netWorth:53700,
+  limits:{depositLeft:20000,withdrawLeft:10000,transferLeft:8000,transferDailyLimit:8000,loanCap:4500},
+  log:[{at:Date.now()-36e5,type:"interest",amount:52,note:"فائدة وديعة"},{at:Date.now()-72e5,type:"deposit",amount:3000,note:"إيداع من المحفظة"},
+       {at:Date.now()-864e5,type:"transfer_out",amount:-500,note:"تحويل صادر"},{at:Date.now()-2*864e5,type:"vault_lock",amount:6000,note:"قفل خزنة 14 يوم"}] };
+/* أفاتار اختبار محلي (SVG data URI بأحرف) لبعض صفوف المعاينة — والباقي بلا صورة لعرض بديل الحرف */
+const demoAvatar = (letter, bg) => "data:image/svg+xml;utf8," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><circle cx="48" cy="48" r="48" fill="${bg}"/>` +
+  `<text x="48" y="62" text-anchor="middle" font-size="42" font-weight="900" fill="#f5f1e6" font-family="Tahoma,sans-serif">${letter}</text></svg>`);
+const DEMO_TOP = { rich:{rows:[
+  {rank:1,name:"محارب_الاختبار_أ",value:128400,level:14,avatar:demoAvatar("أ","#8a6d1f")},
+  {rank:2,name:"محارب_الاختبار_ب",value:96400,level:12,avatar:demoAvatar("ب","#5b6472")},
+  {rank:3,name:"محارب_الاختبار_ج",value:81250,level:11},
+  {rank:4,name:"محارب_الاختبار_د",value:53700,level:9,avatar:demoAvatar("د","#7a2a3a")},
+  {rank:5,name:"محارب_الاختبار_هـ",value:41900,level:8,avatar:null},
+  {rank:6,name:"محارب_الاختبار_و",value:33000,level:7}],
+  me:{rank:4,value:53700,inTop:true},total:6},
+  power:{rows:[
+  {rank:1,name:"محارب_الاختبار_ج",value:28400,level:11,avatar:demoAvatar("ج","#8a6d1f")},
+  {rank:2,name:"محارب_الاختبار_أ",value:25100,level:14},
+  {rank:3,name:"محارب_الاختبار_ب",value:22900,level:12,avatar:demoAvatar("ب","#5b6472")},
+  {rank:4,name:"محارب_الاختبار_د",value:18300,level:9,avatar:null}],
+  me:{rank:4,value:18300,inTop:true},total:4} };
+
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),3200); }
+function show(v){
+  document.getElementById("viewBank").hidden = v!=="bank";
+  document.getElementById("viewTop").hidden = v!=="top";
+  document.getElementById("tabBank").classList.toggle("on", v==="bank");
+  document.getElementById("tabTop").classList.toggle("on", v==="top");
+  if(v==="top") loadTop();
+}
+function setKind(k){ kind=k;
+  document.getElementById("kindRich").classList.toggle("on",k==="rich");
+  document.getElementById("kindPower").classList.toggle("on",k==="power");
+  loadTop();
+}
+
+/* روابط الاكتشاف تحمل نفس التوكن الموقّع — لا قسم يتيم من البنك */
+document.querySelectorAll("[data-go]").forEach(a => {
+  const base = a.getAttribute("data-go");
+  a.href = token ? base + "?t=" + encodeURIComponent(token) : base;
+});
+/* حارس خصوصية عميل: أي اسم يبدو رقمًا كاملًا يُقنَّع قبل العرض (دفاع أخير) */
+function safeName(name){
+  const s = String(name ?? "").trim();
+  const digits = s.replace(/\D/g, "");
+  if(digits.length >= 7 && /^[+\d][\d\s\-()•]*$/.test(s))
+    return "محارب"; // لا رقم ولا جزء رقم في البنك أبداً
+  return s || "محارب";
+}
+async function api(path, opts){
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 12000); // لا تعليق أبدي على «جارٍ التحميل»
+  let r;
+  try{
+    r = await fetch(path + (path.includes("?")?"&":"?") + "t=" + encodeURIComponent(token),
+      { ...(opts || {}), signal: ctl.signal });
+  }catch(e){
+    throw new Error(e?.name === "AbortError"
+      ? "الخادم لم يرد خلال 12 ثانية — قد يكون البوت يُقلع الآن. أعد المحاولة بعد لحظات."
+      : "تعذّر الاتصال بالخادم — تحقق من الإنترنت ثم أعد المحاولة.");
+  }finally{ clearTimeout(timer); }
+  const data = await r.json().catch(() => null);
+  if(!r.ok || data?.ok === false){
+    const serverMsg = data?.error || data?.message;
+    throw new Error(r.status === 401
+      ? "رابطك منتهٍ أو غير موقّع — اطلب رابطًا جديدًا بأمر .بنك في واتساب ثم افتحه."
+      : (serverMsg || ("الخادم رد بخطأ (HTTP " + r.status + ") — أعد المحاولة، وإن استمر أعد تشغيل البوت من الاستضافة.")));
+  }
+  return data;
+}
+function errorBox(el, msg, retryFn){
+  el.hidden = false;
+  el.innerHTML = `<div class="empty">⚠️ ${esc(msg)}<br>
+    <button class="retry" type="button">🔄 إعادة المحاولة</button>
+    <div style="margin-top:10px;font-size:12.5px">الأوامر: <b>.بنك</b> حسابك · <b>.توب</b> الصدارة · <b>.لوحة_البوت</b> لوحة التحكم · <b>.مركز_الألعاب</b> كل الأقسام</div></div>`;
+  el.querySelector(".retry").addEventListener("click", retryFn);
+}
+
+/* ميزات البنك كاملة (قديمة وجديدة) — مرآة lib/bank/features.js، يحرسها test/bank-legacy-features.test.mjs */
+const BANK_FEATURES = [
+  ["💼","الوظائف والراتب",".وظائف · .وظيفة · .راتب","وظيفة حسب مستواك وراتب كل 24 ساعة"],
+  ["🎁","المكافآت الدورية",".يومي · .اسبوعي · .شهري","مكافآت بالمون وXP"],
+  ["🔥","سلسلة الدخول",".سلسلة","أيامك المتتالية ومكافأة كل 7 أيام"],
+  ["🥷","السرقة",".سرقة","حاول سرقة مون من عضو"],
+  ["🛍️","المتجر والحقيبة",".المتجر · .شراء · .حقيبتي · .استخدام · .رصيدي","عناصر نادرة بأسعار يومية"],
+  ["🎀","الهدايا",".هدايا · .اهداء · .صندوق_الهدايا","هدايا تذكارية بين الأعضاء بالمون"],
+  ["🌱","الوديعة",".وديعتي · .سحب_الوديعة","عرض وديعتك وفائدتها وسحبها"],
+  ["🎯","أهداف الادخار",".هدف_ادخار · .اهدافي","هدف بمبلغ مستهدف تودع فيه تدريجياً"],
+  ["📜","شهادات الإيداع",".شهادة · .شهاداتي","آجال 3/7/14 يوماً بأرباح حتى 12%"],
+  ["🛡️","التأمين",".تأمين","يعوّض 80% مما يُسرق منك"],
+  ["⏰","الحوالات المجدولة",".حوالة · .حوالاتي","مرة أو يومية أو أسبوعية بموعد"],
+  ["🧾","كشف الحساب الموسّع",".كشف_حساب","عملياتك بإجماليات حسب النوع"],
+  ["💳","حالة قرضك",".ديوني · .قرضي","دينك المتبقي وحدّك الأقصى"],
+  ["👑","قائمة الثروات",".ثروات","أغنى المحاربين وإجمالي الثروة"],
+  ["🪪","بروفايل المحارب",".بروفايل · .بطاقتي","بطاقتك الشاملة وإنجازاتك"],
+  ["✅","التسجيل",".تسجيل · .حذف_تسجيلي","سجّل حسابك في الإمبراطورية"],
+];
+
+/* ── كل ميزات البنك داخل هذه الصفحة على الحساب نفسه ── */
+const idem = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+async function op2(action, extra){
+  if(DEMO) return toast("معاينة محلية — العمليات معطّلة");
+  try{
+    const res = await api("/api/bank/op", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({action, ...(extra||{}), idemKey: idem()})});
+    toast(res.message || res.error || "تم");
+    if(res.ok && res.view) renderBank(res.view); else if(res.ok) loadBank();
+  }catch(e){ toast(e?.message || "تعذّرت العملية — لم يُخصم شيء"); }
+}
+const val = id => document.getElementById(id)?.value?.trim() || "";
+const num = id => Number(val(id)) || 0;
+const when = ms => ms > 0 ? "بعد " + Math.ceil(ms/3600000) + " ساعة" : "جاهز الآن ✅";
+function row(title, sub, btn){
+  return `<div class="rowline"><div><b>${title}</b><div class="sub">${sub||""}</div></div>${btn||""}</div>`;
+}
+function unifiedSections(v){
+  const r = v.rewards || {};
+  const rewardRow = (type, label) => {
+    const g = r[type] || {};
+    return row(`${g.icon||"🎁"} ${label}`, `+${fmt(g.cookies)} مون · +${fmt(g.xp)} XP · ${g.ready ? "جاهز الآن ✅" : when(g.remainingMs)}`,
+      `<button class="mini" ${g.ready?"":"disabled"} onclick="op2('gift_claim',{type:'${type}'})">استلام</button>`);
+  };
+  const jobs = (v.jobs||[]).map(j => row(`${j.icon} ${esc(j.name)}`,
+    `${fmt(j.salary)} مون/يوم${j.minLevel?` · يطلب Lv.${j.minLevel}`:""} · ${esc(j.desc||"")}`,
+    v.job?.id===j.id ? `<button class="mini" disabled>وظيفتك</button>`
+      : `<button class="mini" onclick="op2('job_apply',{jobId:'${j.id}'})">تعيين</button>`)).join("");
+  const shop = (v.shop||[]).map(it => row(`${esc(it.name)}`,
+    `${fmt(it.price)} مون · بيع ${fmt(it.sellPrice)}${it.minLevel?` · Lv.${it.minLevel}+`:""} · تملك ×${fmt(it.owned)}<br>${esc(it.desc||"")}`,
+    `<span style="display:flex;gap:6px"><button class="mini" onclick="op2('shop_buy',{itemId:'${it.id}'})">شراء</button>${
+      it.owned?`<button class="mini gold" onclick="op2('shop_use',{itemId:'${it.id}'})">استخدام</button>
+      <button class="mini gold" onclick="op2('shop_sell',{itemId:'${it.id}'})">بيع</button>`:""}</span>`)).join("");
+  const bag = (v.bag?.items||[]).length
+    ? v.bag.items.map(i=>row(`🎒 ${esc(i.name)}`,`الكمية ×${fmt(i.quantity)}`)).join("")
+    : `<div class="empty">حقيبتك فارغة — اشترِ من المتجر أعلاه.</div>`;
+  const giftCat = (v.giftCatalog||[]).map(g=>`<option value="${g.id}">${g.icon} ${esc(g.name)} — ${fmt(g.price)} مون</option>`).join("");
+  const inbox = (v.giftInbox||[]).length
+    ? v.giftInbox.map(e=>row(`${e.gift?.icon||"🎀"} ${esc(e.gift?.name||"هدية")}`,
+        `من ${esc(e.fromName||"محارب")}${e.fromBankId?` · 🪪 <span dir="ltr">${esc(e.fromBankId)}</span>`:""}${e.note?`<br>«${esc(e.note)}»`:""}`)).join("")
+    : `<div class="empty">صندوق هداياك فارغ بعد.</div>`;
+  const collection = (v.giftCollection||[]).map(c=>`${c.gift.icon} ${esc(c.gift.name)} ×${fmt(c.count)}`).join(" · ");
+  const goals = (v.goals||[]).length ? v.goals.map(g=>row(`🎯 ${esc(g.name)}`,
+    `${fmt(g.saved)} / ${fmt(g.target)} مون${g.completedAt?" · اكتمل 🎉":""}`,
+    `<span style="display:flex;gap:6px"><button class="mini" onclick="op2('goal_deposit',{goalId:'${g.id}',amount:num('goalAmt')})">إيداع</button>
+     <button class="mini gold" onclick="op2('goal_close',{goalId:'${g.id}'})">إغلاق وسحب</button></span>`)).join("")
+    : `<div class="empty">لا أهداف ادخار بعد.</div>`;
+  const certs = (v.certificates||[]).length ? v.certificates.map(c=>row(`📜 شهادة ${fmt(c.amount)} مون`,
+    `${c.termDays} أيام · ربح +${fmt(c.profit)} · ${c.matured?"مستحقة ✅":"تنضج "+new Date(c.maturesAt).toLocaleDateString("ar-EG-u-nu-latn")}`,
+    `<button class="mini" onclick="op2('cert_redeem',{certId:'${c.id}'})">استرداد</button>`)).join("")
+    : `<div class="empty">لا شهادات إيداع بعد.</div>`;
+  const certTerms = (v.certTerms||[]).map(x=>`<option value="${x.days}">${x.days} أيام — ربح ${Math.round(x.rate*100)}%</option>`).join("");
+  const remits = (v.remittances||[]).length ? v.remittances.map(x=>row(`⏰ حوالة ${fmt(x.amount)} مون`,
+    `إلى 🪪 <span dir="ltr">${esc(x.toBankId||"—")}</span> · ${esc(x.repeat)} · ${new Date(x.execAt).toLocaleString("ar-EG-u-nu-latn")}`,
+    `<button class="mini gold" onclick="op2('remittance_cancel',{transferId:'${x.id}'})">إلغاء</button>`)).join("")
+    : `<div class="empty">لا حوالات مجدولة.</div>`;
+  const st = v.statement;
+  const stmt = st ? row("🧾 كشف آخر 30 يوم",
+    `دخل +${fmt(st.totals.income)} · مصروف −${fmt(st.totals.expense)} · صافي ${fmt(st.totals.net)} مون (${fmt(st.totals.count)} عملية)`)
+    + (st.entries||[]).slice(0,10).map(e=>row(esc(e.note||e.type),
+        new Date(e.at).toLocaleDateString("ar-EG-u-nu-latn"),
+        `<b class="${e.amount>=0?"pos":"neg"}">${e.amount>=0?"+":""}${fmt(e.amount)}</b>`)).join("")
+    : "";
+  const pr = v.profile || {};
+  return `
+  <div class="secbox"><h2 class="sec">🎁 المكافآت وسلسلة الدخول</h2>
+    ${row("🔥 سلسلتك", `${fmt(r.streak)} يوم · مكافأة كل ${fmt(r.milestone)} أيام: +250 XP و+15 مون`)}
+    ${rewardRow("daily","المكافأة اليومية")}${rewardRow("weekly","المكافأة الأسبوعية")}${rewardRow("monthly","المكافأة الشهرية")}
+  </div>
+  <div class="secbox"><h2 class="sec">💼 الوظائف والراتب</h2>
+    ${v.job ? row(`${v.job.icon||"💼"} وظيفتك: ${esc(v.job.name)}`,
+      v.job.legacy ? "وظيفة كلاسيكية — استلم راتبها أو اختر وظيفة جديدة أدناه"
+        : `${fmt(v.job.salary)} مون/يوم · الراتب ${when((v.job.salaryReadyAt||0)-Date.now())}`,
+      `<span style="display:flex;gap:6px"><button class="mini" onclick="op2('salary')">💰 راتبي</button>
+       <button class="mini gold" onclick="op2('resign')">ترك</button></span>`)
+      : `<div class="empty">لا وظيفة بعد — اختر وظيفة حسب مستواك:</div>`}
+    ${jobs}
+  </div>
+  <div class="secbox"><h2 class="sec">🛍️ المتجر والحقيبة</h2>${shop}
+    <h2 class="sec">🎒 حقيبتي</h2>${bag}
+    ${row("🛡️ درع الحماية", `${fmt(v.bag?.shieldCharges)} شحنات`)}
+  </div>
+  <div class="secbox"><h2 class="sec">🎀 الهدايا</h2>
+    <div class="formgrid">
+      <input class="field" id="giftTo" dir="ltr" placeholder="Bank ID المستلم MUS-XXXX-XXXX" maxlength="24">
+      <select class="field" id="giftId">${giftCat}</select>
+      <input class="field" id="giftNote" placeholder="رسالة مع الهدية (اختياري)" maxlength="120">
+      <button class="mini" style="padding:13px" onclick="op2('gift_send',{to:val('giftTo'),giftId:val('giftId'),note:val('giftNote')})">🎀 إهداء الآن</button>
+    </div>
+    <h2 class="sec">📬 صندوق الهدايا</h2>${inbox}
+    ${collection?row("🎴 مجموعتك", collection):""}
+  </div>
+  <div class="secbox"><h2 class="sec">🎯 أهداف الادخار</h2>${goals}
+    <div class="formgrid">
+      <input class="field" id="goalName" placeholder="اسم الهدف" maxlength="24">
+      <input class="field" id="goalTarget" type="number" inputmode="numeric" placeholder="المبلغ المستهدف بالمُون">
+      <input class="field" id="goalAmt" type="number" inputmode="numeric" placeholder="مبلغ إيداع في هدف قائم">
+      <button class="mini" style="padding:13px" onclick="op2('goal_create',{name:val('goalName'),target:num('goalTarget')})">🎯 إنشاء هدف</button>
+    </div>
+  </div>
+  <div class="secbox"><h2 class="sec">📜 شهادات الإيداع</h2>${certs}
+    <div class="formgrid">
+      <input class="field" id="certAmt" type="number" inputmode="numeric" placeholder="مبلغ الشهادة بالمُون">
+      <select class="field" id="certTerm">${certTerms}</select>
+      <button class="mini" style="padding:13px" onclick="op2('cert_buy',{amount:num('certAmt'),term:num('certTerm')})">📜 شراء شهادة</button>
+    </div>
+  </div>
+  <div class="secbox"><h2 class="sec">🛡️ التأمين ضد السرقة</h2>
+    ${row(v.insurance?.active ? "🛡️ تأمينك نشط" : "🛡️ بلا تأمين",
+      v.insurance?.active ? `حتى ${new Date(v.insurance.until).toLocaleDateString("ar-EG-u-nu-latn")} · مطالبات ${fmt(v.insurance.claims)}`
+        : `رسوم ${fmt(v.insurance?.fee)} مون / 7 أيام · تعويض 80% مما يُسرق منك`,
+      v.insurance?.active ? "" : `<button class="mini" onclick="op2('insurance_buy')">تفعيل</button>`)}
+  </div>
+  <div class="secbox"><h2 class="sec">⏰ الحوالات المجدولة</h2>${remits}
+    <div class="formgrid">
+      <input class="field" id="remitTo" dir="ltr" placeholder="Bank ID المستلم MUS-XXXX-XXXX" maxlength="24">
+      <input class="field" id="remitAmt" type="number" inputmode="numeric" placeholder="المبلغ بالمُون">
+      <input class="field" id="remitHours" type="number" inputmode="numeric" placeholder="بعد كم ساعة؟">
+      <select class="field" id="remitRepeat"><option value="once">مرة واحدة</option><option value="daily">يومية</option><option value="weekly">أسبوعية</option></select>
+      <button class="mini" style="padding:13px" onclick="op2('remittance_schedule',{to:val('remitTo'),amount:num('remitAmt'),hours:num('remitHours'),repeat:val('remitRepeat')})">⏰ جدولة حوالة</button>
+    </div>
+  </div>
+  <div class="secbox"><h2 class="sec">🥷 السرقة</h2>
+    <div class="formgrid">
+      <input class="field" id="robTo" dir="ltr" placeholder="Bank ID الهدف MUS-XXXX-XXXX" maxlength="24">
+      <button class="mini" style="padding:13px" onclick="op2('robbery',{to:val('robTo')})">🥷 محاولة سرقة نقاط</button>
+      <div class="sub" style="color:var(--mut);font-size:12px">مرة كل ساعة · الدرع يصدّها · التأمين يعوّض الضحية. أو في واتساب: <b>.سرقة @عضو</b></div>
+    </div>
+  </div>
+  <div class="secbox"><h2 class="sec">🧾 كشف الحساب</h2>${stmt || `<div class="empty">لا عمليات في الفترة.</div>`}</div>
+  <div class="secbox"><h2 class="sec">🪪 بروفايل المحارب والتسجيل</h2>
+    ${row(`👤 ${esc(v.name||"محارب")} · Lv.${fmt(pr.level)}`, `${esc(pr.rankName||"")} · ${fmt(pr.xp)} XP · عشيرة: ${esc(pr.clanName||"بلا عشيرة")} · انتصارات ${fmt(pr.wins)} · إنجازات ${fmt(pr.achievementsCount)}`)}
+    ${row("🪪 Bank ID", `<span dir="ltr">${esc(v.bankId||"—")}</span> · محفظة ${fmt(pr.wallet)} · بنك ${fmt(pr.bank)} · ثروة صافية ${fmt(pr.netWorth)} مون`)}
+    ${v.registered
+      ? row("✅ مسجّل", v.age?`العمر ${fmt(v.age)}`:"", `<button class="mini gold" onclick="op2('unregister')">حذف تسجيلي</button>`)
+      : `<div class="formgrid">
+          <input class="field" id="regName" placeholder="اسمك" maxlength="32">
+          <input class="field" id="regAge" type="number" inputmode="numeric" placeholder="العمر">
+          <button class="mini" style="padding:13px" onclick="op2('register',{name:val('regName'),age:num('regAge')})">✅ تسجيل</button>
+        </div>`}
+  </div>`;
+}
+
+function bankFeaturesHtml(){
+  return `<h2 class="sec">🏦 ميزات البنك وأوامرها</h2>
+    <div style="color:var(--mut);font-size:12.5px;line-height:1.9">كل الميزات أعلاه تعمل داخل هذه الصفحة على حسابك نفسه، وأوامر واتساب تعمل على الرصيد نفسه. القائمة الكاملة: <b>.مساعدة_البنك</b></div>
+    <div class="feat-grid">${BANK_FEATURES.map(f=>`<div class="feat"><div class="ic">${f[0]}</div><div class="t">${f[1]}</div><div class="c">${f[2]}</div><div class="d">${f[3]}</div></div>`).join("")}</div>`;
+}
+
+function renderBank(raw){
+  /* تطبيع دفاعي: أي حقل ناقص من حساب قديم لا يكسر الصفحة ولا يفرّغها */
+  const v = raw && typeof raw === "object" ? raw : {};
+  v.limits = { depositLeft:0, withdrawLeft:0, transferLeft:0, transferDailyLimit:0, loanCap:0, ...(v.limits || {}) };
+  v.vault = { amount:0, matured:false, lockedUntil:0, ...(v.vault || {}) };
+  v.credit = { score:0, ...(v.credit || {}) };
+  v.log = Array.isArray(v.log) ? v.log : [];
+  const el = document.getElementById("bankBody");
+  const vaultTxt = v.vault?.amount ? (v.vault.matured ? "ناضجة — اسحبها الآن 🎉" : "مقفلة حتى "+new Date(v.vault.lockedUntil).toLocaleDateString("ar-EG-u-nu-latn")) : "فارغة — اقفل واربح مكافأة";
+  const loanTxt = v.loan ? `متبقٍّ ${fmt(v.loan.remaining)} مون` : `لا قرض · حدّك ${fmt(v.limits.loanCap)} مون`;
+  const html = `
+    <div class="networth"><div class="lbl">👤 ${esc(v.name||"محارب")} · Lv.${fmt(v.level)} · ${fmt(v.xp)} XP</div><div class="lbl">👑 الثروة الصافية · ⭐ ائتمان ${fmt(v.credit?.score)}</div>
+      <div style="margin-top:8px;font-size:15px">🪪 Bank ID: <b dir="ltr" id="myBankId">${esc(v.bankId||v.number||"—")}</b>
+      <button class="retry" style="margin:0 6px;padding:6px 14px" onclick="copyBankId()">📋 نسخ</button></div>
+      <div style="color:var(--mut);font-size:12.5px;margin-top:4px">شاركه ليحوّل لك أي أحد دون معرفة رقمك</div>
+      <div class="val">${fmt(v.netWorth)} <small style="font-size:.45em">مون 🪙</small></div></div>
+    <div class="grid">
+      <div class="stat"><div class="ic">👛</div><div class="t">المحفظة</div><div class="v">${fmt(v.wallet)}</div><div class="s">جاهزة للصرف والتحويل</div></div>
+      <div class="stat"><div class="ic">🏦</div><div class="t">الحساب البنكي</div><div class="v">${fmt(v.balance)}</div><div class="s">آمن من السرقة</div></div>
+      <div class="stat"><div class="ic">🌱</div><div class="t">الوديعة</div><div class="v">${fmt(v.savings)}</div><div class="s">+${fmt(v.savingsDailyInterest)} مون/يوم</div></div>
+      <div class="stat"><div class="ic">🔐</div><div class="t">الخزنة</div><div class="v">${fmt(v.vault?.amount)}</div><div class="s">${vaultTxt}</div></div>
+      <div class="stat"><div class="ic">💳</div><div class="t">القرض</div><div class="v">${v.loan?fmt(v.loan.remaining):"—"}</div><div class="s">${loanTxt}</div></div>
+    </div>
+    <div class="actions">
+      <button onclick="op('deposit')">🏦 إيداع</button><button onclick="op('withdraw')">👛 سحب</button>
+      <button onclick="op('savings_in')">🌱 وديعة</button><button onclick="op('savings_out')">🌱 سحب وديعة</button><button onclick="op('vault_lock')">🔐 خزنة</button><button onclick="op('vault_out')">🔓 فتح خزنة</button>
+      <button onclick="op('loan')">💳 قرض</button><button onclick="op('repay')">✅ سداد</button>
+    </div>
+    <h2 class="sec">💸 تحويل مون</h2>
+    <div style="display:grid;gap:9px">
+      <input id="transferTo" dir="ltr" style="text-align:center;padding:13px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);font-family:inherit;font-size:15px" placeholder="MUS-XXXX-XXXX أو رقم الهاتف" maxlength="24" autocomplete="off">
+      <input id="transferAmt" type="number" inputmode="numeric" style="text-align:center;padding:13px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);font-family:inherit;font-size:15px" placeholder="المبلغ بالمون 🪙">
+      <button class="retry" style="margin:0" onclick="doTransfer()">💸 تحويل الآن</button>
+      <div style="color:var(--mut);font-size:12.5px;line-height:1.9">مثال بالـBank ID: <b dir="ltr">MUS-7K4P-9QX2</b> · أو برقم الهاتف الكامل. ومن واتساب: <b>.تحويل_مون @عضو 500</b> أو <b>.تحويل_مون MUS-7K4P-9QX2 500</b></div>
+    </div>
+    <div class="limits">📊 حدود اليوم المتبقية — إيداع <b>${fmt(v.limits.depositLeft)}</b> · سحب <b>${fmt(v.limits.withdrawLeft)}</b> · تحويل <b>${fmt(v.limits.transferLeft)}</b> من ${fmt(v.limits.transferDailyLimit)} مون<br>
+    🛡️ كل عملية مسجلة ومحمية من التكرار والاحتيال. الصدارة: <b>.توب</b> و<b>.الأقوى</b> · اللوحة: <b>.لوحة_البوت</b></div>
+    <h2 class="sec">🧾 آخر العمليات</h2>
+    ${v.log?.length ? `<ul class="log">${v.log.map(e=>`<li><span>${esc(e.note||e.type)} · ${new Date(e.at).toLocaleDateString("ar-EG-u-nu-latn")}</span><span class="amt ${e.amount>=0?"pos":"neg"}">${e.amount>=0?"+":""}${fmt(e.amount)}</span></li>`).join("")}</ul>`
+      : `<div class="empty">لا عمليات بعد — أول عملية ستُسجَّل هنا.</div>`}
+    ${unifiedSections(v)}${bankFeaturesHtml()}`;
+  el.innerHTML = html;
+  el.hidden = false;
+  document.getElementById("bankEmpty").hidden = true;
+}
+
+async function copyBankId(){
+  const id = document.getElementById("myBankId")?.textContent?.trim() || "";
+  try{ await navigator.clipboard.writeText(id); toast("📋 نُسخ Bank ID: " + id); }
+  catch{ toast("Bank ID: " + id); }
+}
+async function doTransfer(){
+  if(DEMO) return toast("معاينة محلية — العمليات معطّلة");
+  const to = document.getElementById("transferTo").value.trim();
+  const amount = Number(document.getElementById("transferAmt").value);
+  if(!to || !amount) return toast("اكتب Bank ID أو الرقم، والمبلغ");
+  try{
+    const res = await api("/api/bank/op", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({action:"transfer", to, amount, idemKey: idem()})});
+    toast(res.message || res.error || "تم");
+    if(res.ok && res.view) renderBank(res.view); else if(res.ok) loadBank();
+  }catch(e){ toast(e?.message || "تعذّر التحويل — لم يُخصم شيء"); }
+}
+async function op(action){
+  if(DEMO) return toast("معاينة محلية — العمليات معطّلة");
+  const amount = prompt("المبلغ بالمون 🪙:");
+  if(!amount) return;
+  const days = (action==="vault_lock"||action==="loan") ? Number(prompt("المدة بالأيام (الخزنة 1-30 · القرض 7/14/30):","14"))||14 : undefined;
+  try{
+    const res = await api("/api/bank/op", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({action, amount:Number(amount), days, breakEarly: action==="vault_out" ? confirm("كسر مبكر إن لم تنضج؟ (رسوم 5%)") : undefined, idemKey: idem()})});
+    toast(res.message || res.error || "تم");
+    if(res.ok && res.view) renderBank(res.view); else if(res.ok) loadBank();
+  }catch(e){ toast(e?.message || "تعذّر تنفيذ العملية — حاول مجدداً"); }
+}
+
+/* أفاتار دائري بجانب الاسم: صورة واتساب إن وُجدت، وإلا حرف أول الاسم.
+   onerror يزيل img فيظهر الحرف. referrerpolicy يمنع تسرّب رابط الصفحة (فيه التوكن) لخادم الصورة. */
+function avatarHtml(r, medalBadge){
+  const name = safeName(r.name);
+  const initial = esc(Array.from(name.trim())[0] || "م");
+  const src = typeof r.avatar === "string" && (/^https:\/\//.test(r.avatar) || /^data:image\//.test(r.avatar))
+    ? r.avatar : null;
+  const img = src
+    ? `<img class="avatar" src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`
+    : "";
+  return `<div class="avatar-wrap"><span class="avatar-fallback" aria-hidden="true">${initial}</span>${img}${medalBadge || ""}</div>`;
+}
+
+function renderTop(data){
+  const el = document.getElementById("topBody");
+  const rows = data.rows || [];
+  if(!rows.length){ el.innerHTML = `<div class="empty">📭 لا أحد على المنصة بعد!<br>ابدأ عبر <b>.يومي</b> والمهام وكن أول اسم يُنقش هنا.</div>`; return; }
+  const unit = kind==="rich" ? "مون 🪙" : "قوة";
+  const max = rows[0].value || 1;
+  const pod = [rows[1], rows[0], rows[2]].filter(Boolean);
+  const podHtml = pod.map(r=>`<div class="pod ${r.rank===1?"first":""}">
+      ${avatarHtml(r, `<span class="pod-medal m${r.rank}">${["🥇","🥈","🥉"][r.rank-1]}</span>`)}
+      <div class="nm">${esc(safeName(r.name))}${r.rank===1?" 👑":""}</div>
+      <div class="vl">${fmt(r.value)} ${unit}</div><div style="color:var(--mut);font-size:12px">Lv.${fmt(r.level)}</div></div>`).join("");
+  const rest = rows.slice(3).map(r=>`<div class="row ${data.me?.rank===r.rank?"me":""}">
+      <div class="rank">${r.rank}</div>
+      ${avatarHtml(r)}
+      <div class="nm">${esc(safeName(r.name))}<div class="bar"><i style="width:${Math.max(4,Math.round(r.value/max*100))}%"></i></div></div>
+      <div class="vl">${fmt(r.value)} ${unit}</div></div>`).join("");
+  const meHtml = data.me ? (data.me.inTop
+    ? `<div class="mypos">📍 أنت على المنصة: <b>#${data.me.rank}</b> — حافظ على عرشك!</div>`
+    : data.me.rank ? `<div class="mypos">📍 موقعك <b>#${data.me.rank}</b> من ${fmt(data.total)} — ${fmt(data.me.value)} ${unit}</div>`
+    : `<div class="mypos">📍 خارج التصنيف بعد — اجمع أول ${unit} وادخل الساحة!</div>`) : "";
+  el.innerHTML = `<div class="podium">${podHtml}</div>${rest}${meHtml}
+    <div class="mypos" style="font-size:12.5px">${kind==="rich"?"الثروة الصافية = محفظة + حساب + وديعة + خزنة − دين":"القوة = مستوى + خبرة + أسلحة + شخصيات + عشيرة"}</div>`;
+}
+
+async function loadBank(){
+  if(DEMO){ document.getElementById("demoBanner").style.display="block"; return renderBank(DEMO_BANK); }
+  const empty = document.getElementById("bankEmpty");
+  if(!token){
+    document.getElementById("bankBody").hidden = true;
+    return errorBox(empty, "فتحت البنك بلا رابط موقّع، فلا حساب يُعرض. أرسل .بنك في واتساب وافتح الزر الذي يصلك.", loadBank);
+  }
+  empty.hidden = false; empty.innerHTML = "⏳ جارٍ تحميل حسابك…";
+  document.getElementById("bankBody").hidden = true;
+  try{ renderBank(await api("/api/bank/view")); }
+  catch(e){
+    document.getElementById("bankBody").hidden = true;
+    errorBox(empty, e?.message || "تعذّر تحميل حسابك الآن.", loadBank);
+  }
+}
+async function loadTop(){
+  if(DEMO){ document.getElementById("demoBanner").style.display="block"; return renderTop(DEMO_TOP[kind]); }
+  const el = document.getElementById("topBody");
+  if(!token) return errorBox(el, "الصدارة تحتاج رابطًا موقّعًا — أرسل .توب في واتساب وافتح رابط الويب الذي يصلك.", loadTop);
+  el.innerHTML = `<div class="empty">⏳ جارٍ تحميل الصدارة…</div>`;
+  try{ renderTop(await api("/api/top?kind="+kind)); }
+  catch(e){ errorBox(el, e?.message || "تعذّر تحميل الصدارة الآن.", loadTop); }
+}
+if(DEMO){ const h=document.querySelector(".hero-art"); h.loading="eager"; h.src=h.src; } // معاينة: تحميل فوري للصورة الذهبية
+if(qs.get("view")==="top" || location.pathname==="/top"){ show("top"); if(kind==="power") setKind("power"); }
+loadBank();
+</script>
+<script src="/ui/musashi-ui.js" defer></script></body>
+</html>
